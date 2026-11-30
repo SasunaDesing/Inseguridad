@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paredes de Sociedad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #08080A;
+      --surface: #111114;
+      --surface-hover: #17171C;
+      --border: #232329;
+      --border-hover: #3B3B45;
+      --text: #F2F2F4;
+      --text-muted: #9898A2;
+      --accent: #E11D48;
+      --font: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+    }
+
+    button, input {
+      font-family: var(--font);
+    }
+
+    /* ================= SPLASH SCREEN ================= */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #08080A;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      cursor: pointer;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+
+    #splash.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 520px;
+      width: 100%;
+    }
+
+    .splash-logo-wrap {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      margin-bottom: 1.5rem;
+    }
+
+    .splash-logo-wrap.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .splash-logo {
+      max-width: 240px;
+      max-height: 76px;
+      width: auto;
+      height: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .splash-line {
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      margin-bottom: 1.35rem;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .splash-line.show {
+      width: 64px;
+    }
+
+    .splash-title {
+      font-size: clamp(1.3rem, 4vw, 1.95rem);
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .splash-title.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .splash-bar {
+      width: 150px;
+      height: 2px;
+      background: #1C1C21;
+      margin-top: 2.2rem;
+      overflow: hidden;
+    }
+
+    .splash-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--text);
+      transition: width 2.2s linear;
+    }
+
+    .splash-bar-fill.run {
+      width: 100%;
+    }
+
+    /* ================= HEADER ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(8, 8, 10, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+
+    .topbar-inner {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 0.4rem 0;
+      text-align: left;
+      transition: color 0.2s ease;
+    }
+
+    .brand-btn:hover {
+      color: var(--accent);
+    }
+
+    .back-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.5rem 0.95rem;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .back-btn:hover {
+      border-color: var(--text);
+      background: var(--surface);
+    }
+
+    .back-btn[hidden] {
+      display: none;
+    }
+
+    /* ================= MAIN GALLERY ================= */
+    main {
+      flex: 1;
+      padding-top: 2.75rem;
+      padding-bottom: 4rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem;
+    }
+
+    @media (max-width: 720px) {
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-hover);
+      background: var(--surface-hover);
+    }
+
+    .card-media {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #0D0D10;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .card:hover .card-media img {
+      transform: scale(1.02);
+    }
+
+    .card-body {
+      padding: 1.25rem 1.35rem 1.4rem;
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    .card:hover .card-title {
+      color: #FFFFFF;
+    }
+
+    /* ================= NOTE DETAIL VIEW ================= */
+    .note-view {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .note-view[hidden],
+    #view-home[hidden] {
+      display: none;
+    }
+
+    .note-title {
+      font-size: clamp(1.65rem, 4vw, 2.35rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1.5rem;
+      color: var(--text);
+    }
+
+    .note-text p {
+      font-size: 1.04rem;
+      line-height: 1.8;
+      color: #DCDCE0;
+      margin-bottom: 1.25rem;
+      font-weight: 400;
+    }
+
+    .note-nav {
+      margin-top: 2.75rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .note-nav button {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.65rem 1.1rem;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .note-nav button:hover {
+      border-color: var(--text);
+      background: var(--surface-hover);
+    }
+
+    /* ================= FOOTER ================= */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      padding: 1.65rem 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .social-links {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 1rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .social-link:hover {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+
+    .config-btn {
+      background: none;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.45rem 0.7rem;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .config-btn:hover {
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    /* ================= MODAL REDES ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border-hover);
+      padding: 1.6rem;
+    }
+
+    .modal-box h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+    }
+
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .field input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.65rem 0.8rem;
+      font-size: 0.88rem;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.65rem;
+      margin-top: 1.35rem;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.55rem 0.95rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      color: #FFFFFF;
+      padding: 0.55rem 1.05rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA DE CARGA -->
+  <div id="splash" role="button" tabindex="0" aria-label="Entrar a Paredes de Sociedad">
+    <div class="splash-inner">
+      <div class="splash-logo-wrap" id="splash-logo">
+        <img class="splash-logo" src="img/sasuna.png" alt="Sasuna">
+      </div>
+      <div class="splash-line" id="splash-line"></div>
+      <div class="splash-title" id="splash-title">Paredes de Sociedad</div>
+      <div class="splash-bar">
+        <div class="splash-bar-fill" id="splash-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENCABEZADO -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <button type="button" class="brand-btn" id="brand-trigger">Paredes de Sociedad</button>
+      <button type="button" class="back-btn" id="back-btn" hidden>← Volver</button>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="container">
+
+    <!-- INICIO: SOLO FOTOS Y TÍTULOS -->
+    <section id="view-home">
+      <div class="grid">
+        <button type="button" class="card" data-open="nota-1">
+          <div class="card-media">
+            <img src="img/post1.jpg" alt="Gobernar no es imponer">
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Gobernar no es imponer</h2>
+          </div>
+        </button>
+
+        <button type="button" class="card" data-open="nota-2">
+          <div class="card-media">
+            <img src="img/post2.jpg" alt="El miedo no puede ser un proyecto país">
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">El miedo no puede ser un proyecto país</h2>
+          </div>
+        </button>
+
+        <button type="button" class="card" data-open="nota-3">
+          <div class="card-media">
+            <img src="img/post3.jpg" alt="La libertad no es solo para unos cuantos">
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">La libertad no es solo para unos cuantos</h2>
+          </div>
+        </button>
+
+        <button type="button" class="card" data-open="nota-4">
+          <div class="card-media">
+            <img src="img/post4.jpg" alt="La historia no absuelve al poder">
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">La historia no absuelve al poder</h2>
+          </div>
+        </button>
+
+        <button type="button" class="card" data-open="nota-5">
+          <div class="card-media">
+            <img src="img/post5.jpg" alt="Más educación menos fúsil">
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">Más educación menos fúsil</h2>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- NOTA 1 -->
+    <article class="note-view" id="nota-1" hidden>
+      <h1 class="note-title">Gobernar no es imponer</h1>
+      <div class="note-text">
+        <p>Desde que Abelardo de la Espriella llegó a la Presidencia en agosto, el tono desde la Casa de Nariño ha sido el de quien manda como si fuera dueño de una empresa privada y no de un país partido por la mitad. Ganaron la segunda vuelta por apenas 255 mil votos, pero actúan como si tuvieran cheque en blanco para pasar por encima de todo el mundo.</p>
+        <p>En estos primeros cien días se dedicaron a gobernar a punta de decretos, anuncios de mano dura y choque directo con cualquiera que les lleve la contraria, mientras adentro del mismo gabinete ya se les fueron cerca de veinte funcionarios, incluidos los ministros del Interior y de Educación. Cuando un gobierno confunde autoridad con autoritarismo, la gente termina respondiendo en las paredes de la calle.</p>
+      </div>
+      <div class="note-nav">
+        <button type="button" data-open="home">← Inicio</button>
+        <button type="button" data-open="nota-2">Siguiente nota →</button>
+      </div>
+    </article>
+
+    <!-- NOTA 2 -->
+    <article class="note-view" id="nota-2" hidden>
+      <h1 class="note-title">El miedo no puede ser un proyecto país</h1>
+      <div class="note-text">
+        <p>En campaña prometieron acabar con el crimen en noventa días y vendieron la idea de una supuesta "Patria Milagro" a punta de mano dura. Apenas se sentaron en el poder, empezaron a desmontar las mesas de paz y volvieron a los bombardeos, repitiendo el libreto de siempre como si aquí no supiéramos cómo termina esa historia.</p>
+        <p>Los números de los primeros cien días hablan solos: entre agosto y noviembre mataron a 45 líderes sociales —casi uno cada dos días— y se registraron 26 masacres en las regiones, casi todas en total impunidad. Meterle miedo a la gente sirve para ganar votos en televisión, pero no frena las balas en los territorios.</p>
+      </div>
+      <div class="note-nav">
+        <button type="button" data-open="nota-1">← Nota anterior</button>
+        <button type="button" data-open="nota-3">Siguiente nota →</button>
+      </div>
+    </article>
+
+    <!-- NOTA 3 -->
+    <article class="note-view" id="nota-3" hidden>
+      <h1 class="note-title">La libertad no es solo para unos cuantos</h1>
+      <div class="note-text">
+        <p>Este gobierno se llena la boca hablando de libertad, pero en la práctica es una libertad hecha a la medida de los mismos de siempre. Mientras plantean un ajuste fiscal que busca apretarle el bolsillo a la gente de a pie tocando impuestos como el IVA, a las comunidades y a las minorías les cierran los espacios donde antes podían expresarse.</p>
+        <p>No fue casualidad que entre lo primero que mandaron quitar de las salas públicas estuviera una bandera del orgullo y material sobre movimientos de mujeres y derechos humanos. Cuando el poder decide quién cabe y quién sobra en el país, la calle vuelve a recordar que los derechos no son un favor del presidente.</p>
+      </div>
+      <div class="note-nav">
+        <button type="button" data-open="nota-2">← Nota anterior</button>
+        <button type="button" data-open="nota-4">Siguiente nota →</button>
+      </div>
+    </article>
+
+    <!-- NOTA 4 -->
+    <article class="note-view" id="nota-4" hidden>
+      <h1 class="note-title">La historia no absuelve al poder</h1>
+      <div class="note-text">
+        <p>En octubre, después de que el presidente saliera a hablar de una "contrarrevolución cultural", funcionarios del Ministerio de Cultura entraron al Museo Nacional y descolgaron más de treinta piezas sobre memoria, víctimas, feminismos y candidatos asesinados como Carlos Pizarro y Bernardo Jaramillo Ossa. Lo más cínico de todo es que sacaron los afiches de quienes firmaron la paz y fueron asesinados en campaña, pero dejaron colgado un tapiz de Pablo Escobar.</p>
+        <p>Al día siguiente cientos de personas fueron hasta el museo con los carteles impresos y los pegaron afuera para que se siguieran viendo, y la respuesta del gobierno fue mandar al ESMAD con chorros de agua y granadas aturdidoras. Pueden vaciar las paredes de un museo por orden presidencial, pero lo que pasó en este país no se borra escondiendo cuadros.</p>
+      </div>
+      <div class="note-nav">
+        <button type="button" data-open="nota-3">← Nota anterior</button>
+        <button type="button" data-open="nota-5">Siguiente nota →</button>
+      </div>
+    </article>
+
+    <!-- NOTA 5 -->
+    <article class="note-view" id="nota-5" hidden>
+      <h1 class="note-title">Más educación menos fúsil</h1>
+      <div class="note-text">
+        <p>Basta mirar en qué pone el foco el balance oficial de los primeros cien días para entender qué país quieren armar: presumen de casi 48 mil capturas y siete bombardeos, mientras el Ministerio de Educación quedó hecho un desorden tras la salida de Viviane Morales y la plata para lo social sigue recortada por el ajuste fiscal.</p>
+        <p>Por eso esta frase sigue apareciendo en los muros cerca de las universidades: cuando un gobierno mide su éxito en operativos militares y fusiles mientras deja la educación pública en el aire, ya sabemos quiénes terminan pagando la cuenta.</p>
+      </div>
+      <div class="note-nav">
+        <button type="button" data-open="nota-4">← Nota anterior</button>
+        <button type="button" data-open="home">Volver al inicio →</button>
+      </div>
+    </article>
+
+  </main>
+
+  <!-- PIE DE PÁGINA: SOLO REDES -->
+  <footer>
+    <div class="container footer-inner">
+      <div class="social-links">
+        <a id="link-instagram" class="social-link" href="https://www.instagram.com/sasuna.art?cnvx=MW95cXRvZGd6Z2YyZg==" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a id="link-facebook" class="social-link" href="https://www.facebook.com/share/19yVrfpqFk/" target="_blank" rel="noopener noreferrer">Facebook</a>
+      </div>
+      <button type="button" class="config-btn" id="open-social-modal">Editar enlaces</button>
+    </div>
+  </footer>
+
+  <!-- MODAL PARA CONFIGURAR ENLACES DE REDES -->
+  <div class="modal-backdrop" id="social-modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h3 id="modal-title">Enlaces de redes sociales</h3>
+      <div class="field">
+        <label for="input-ig">URL de Instagram</label>
+        <input type="url" id="input-ig" placeholder="https://www.instagram.com/tu-perfil">
+      </div>
+      <div class="field">
+        <label for="input-fb">URL de Facebook</label>
+        <input type="url" id="input-fb" placeholder="https://www.facebook.com/tu-pagina">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="close-social-modal">Cancelar</button>
+        <button type="button" class="btn-primary" id="save-social-modal">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var DEFAULT_LINKS = {
+        instagram: "https://www.instagram.com/sasuna.art?cnvx=MW95cXRvZGd6Z2YyZg==",
+        facebook: "https://www.facebook.com/share/19yVrfpqFk/"
+      };
+
+      var memStore = {};
+      function getStored(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return memStore[key] || null;
+        }
+      }
+      function setStored(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {
+          memStore[key] = val;
+        }
+      }
+
+      // Splash screen animation
+      var splash = document.getElementById("splash");
+      var splashLogo = document.getElementById("splash-logo");
+      var splashLine = document.getElementById("splash-line");
+      var splashTitle = document.getElementById("splash-title");
+      var splashFill = document.getElementById("splash-fill");
+      var splashTimers = [];
+
+      function clearSplashTimers() {
+        while (splashTimers.length) {
+          clearTimeout(splashTimers.pop());
+        }
+      }
+
+      function hideSplash() {
+        clearSplashTimers();
+        splash.classList.add("hide");
+      }
+
+      function playSplash() {
+        clearSplashTimers();
+        splashLogo.classList.remove("show");
+        splashLine.classList.remove("show");
+        splashTitle.classList.remove("show");
+        splashFill.classList.remove("run");
+        splash.classList.remove("hide");
+
+        splashTimers.push(setTimeout(function () {
+          splashLogo.classList.add("show");
+          splashFill.classList.add("run");
+        }, 80));
+
+        splashTimers.push(setTimeout(function () {
+          splashLine.classList.add("show");
+          splashTitle.classList.add("show");
+        }, 850));
+
+        splashTimers.push(setTimeout(function () {
+          hideSplash();
+        }, 2500));
+      }
+
+      splash.addEventListener("click", hideSplash);
+      splash.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") hideSplash();
+      });
+
+      document.getElementById("brand-trigger").addEventListener("click", function () {
+        openView("home");
+        playSplash();
+      });
+
+      // Views navigation
+      var homeView = document.getElementById("view-home");
+      var noteViews = document.querySelectorAll(".note-view");
+      var backBtn = document.getElementById("back-btn");
+
+      function openView(target) {
+        if (!target || target === "home") {
+          homeView.hidden = false;
+          noteViews.forEach(function (el) { el.hidden = true; });
+          backBtn.hidden = true;
+        } else {
+          homeView.hidden = true;
+          noteViews.forEach(function (el) {
+            el.hidden = (el.id !== target);
+          });
+          backBtn.hidden = false;
+        }
+        window.scrollTo(0, 0);
+      }
+
+      document.querySelectorAll("[data-open]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          openView(btn.getAttribute("data-open"));
+        });
+      });
+
+      backBtn.addEventListener("click", function () {
+        openView("home");
+      });
+
+      // Social links config
+      var linkIg = document.getElementById("link-instagram");
+      var linkFb = document.getElementById("link-facebook");
+      var modal = document.getElementById("social-modal");
+      var inputIg = document.getElementById("input-ig");
+      var inputFb = document.getElementById("input-fb");
+
+      function applySocialLinks() {
+        var ig = getStored("pds_ig") || DEFAULT_LINKS.instagram;
+        var fb = getStored("pds_fb") || DEFAULT_LINKS.facebook;
+        linkIg.href = ig;
+        linkFb.href = fb;
+      }
+
+      document.getElementById("open-social-modal").addEventListener("click", function () {
+        inputIg.value = linkIg.href;
+        inputFb.value = linkFb.href;
+        modal.hidden = false;
+      });
+
+      document.getElementById("close-social-modal").addEventListener("click", function () {
+        modal.hidden = true;
+      });
+
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) modal.hidden = true;
+      });
+
+      document.getElementById("save-social-modal").addEventListener("click", function () {
+        var igVal = inputIg.value.trim();
+        var fbVal = inputFb.value.trim();
+        if (igVal) setStored("pds_ig", igVal);
+        if (fbVal) setStored("pds_fb", fbVal);
+        applySocialLinks();
+        modal.hidden = true;
+      });
+
+      applySocialLinks();
+      playSplash();
+    })();
+  </script>
+</body>
+</html>
